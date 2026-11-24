@@ -1,5 +1,5 @@
-->turret1
+->main
 
-===turret1===
+===main===
 - The turret was broken.
 -> END

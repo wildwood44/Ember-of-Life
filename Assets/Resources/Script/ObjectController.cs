@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class ObjectController : MonoBehaviour
 {
+    [SerializeField] protected TextAsset inkJSON;
     [SerializeField] private DialogueManager dialogueManager;
     //private CapsuleCollider2D collider;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -17,6 +18,6 @@ public class ObjectController : MonoBehaviour
     }
 
     public void Examine() {
-        dialogueManager.EnterDialogueMode();
+        dialogueManager.EnterDialogueMode(inkJSON);
     }
 }

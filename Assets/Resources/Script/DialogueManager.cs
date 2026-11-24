@@ -7,7 +7,6 @@ using Ink.Runtime;
 
 public class DialogueManager : MonoBehaviour
 {
-    [SerializeField] protected TextAsset inkJSON;
     //[SerializeField] private TextAsset loadGlobalsJSON;
     public static DialogueManager Instance { get; private set; }
     //https://www.youtube.com/shorts/is02nCB2hww
@@ -42,7 +41,6 @@ public class DialogueManager : MonoBehaviour
         //canvasGroup.blocksRaycasts = false;
         
         dialogueBox.SetActive(false);
-        currentStory = new Story(inkJSON.text);
         //dialogueVariables = new DialogueVariable(loadGlobalsJSON);
     }
 
@@ -65,12 +63,7 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-    public void SetInk(TextAsset inkJSON)
-    {
-        this.inkJSON = inkJSON;
-    }
-
-    public void EnterDialogueMode() {
+    public void EnterDialogueMode(TextAsset inkJSON) {
         GameManager.CurrentState = GameState.IsTalking;
         currentStory = new Story(inkJSON.text);
         //currentStory.variablesState["give"] = heroStatus;
@@ -83,7 +76,7 @@ public class DialogueManager : MonoBehaviour
 
     private IEnumerator ExitDialogueMode() {
         yield return new WaitForSeconds(0.2f);
-        GameManager.CurrentState = GameState.Playing;
+        GameManager.CurrentState = GameState.PlayState;
         dialogueIsPlaying = false;
         dialogueBox.SetActive(false);
         dialogueText.text = "";
@@ -96,11 +89,27 @@ public class DialogueManager : MonoBehaviour
                 Debug.Log("Dialogue ended");
                 StartCoroutine(ExitDialogueMode());
             }
-            
             dialogueText.text = nextline;
+            //HandleTags(currentStory.currentTags);
         } else
         {
             StartCoroutine(ExitDialogueMode());
+        }
+    }
+
+    private void HandleTags(List<string> currentTags)
+    {
+        foreach(string tag in currentTags)
+        {
+            string[] strings = tag.Split(':');
+            if(strings.Length != 2)
+            {
+                Debug.LogError("Tag could not be parsed " + tag);
+            }
+            string tagKey = strings[0].Trim();
+            string tagValue = strings[1].Trim();
+
+
         }
     }
 

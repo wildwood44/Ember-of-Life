@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class LumiController : EntityController
 {
     public InputAction MoveAction;
+    public InputAction MenuAction;
     public InputAction InteractAction;
     private Vector2 move;
     private CapsuleCollider2D collider;
@@ -13,15 +14,23 @@ public class LumiController : EntityController
         base.Start();
         collider = GetComponent<CapsuleCollider2D>();
         MoveAction.Enable();
+        MenuAction.Enable();
         InteractAction.Enable();
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (InteractAction.WasPressedThisFrame() && GameManager.CurrentState == GameState.IsTalking)
+        if (InteractAction.WasPressedThisFrame() && GameManager.CurrentState == GameState.PlayState)
         {
             Interact();
+        }
+        if (MenuAction.WasPressedThisFrame()) {
+            if(GameManager.CurrentState != GameState.MenuState) {
+                GameManager.CurrentState = GameState.MenuState;
+            } else {
+                GameManager.CurrentState = GameState.PlayState;
+            }
         }
         if (GameManager.IsFrozen)
         {
@@ -60,7 +69,6 @@ public class LumiController : EntityController
 
     void Interact()
     {
-        Debug.Log("Interact");
         Vector2 origin = rigidbody2d.position;
         int mask = LayerMask.GetMask("NPC", "Object");
         Collider2D[] hits;
@@ -70,8 +78,6 @@ public class LumiController : EntityController
             Vector2 capsuleCenter = collider.bounds.center;
             Vector2 capsuleSize = new Vector2(collider.bounds.size.x, collider.bounds.size.y) + new Vector2(0.8f, 1.0f);
             hits = Physics2D.OverlapCapsuleAll(capsuleCenter, capsuleSize, CapsuleDirection2D.Vertical, 0f, mask);
-            
-            Debug.Log("With something " + hits);
         }
         else
         {
@@ -85,7 +91,6 @@ public class LumiController : EntityController
             //OBJECT
             if (hit.TryGetComponent(out ObjectController obj))
             {
-                Debug.Log("Ping");
                 HandleObjectInteraction(obj);
                 return;
             }
